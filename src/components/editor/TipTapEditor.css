@@ -1,0 +1,287 @@
+/**
+ * TipTap Editor Styles
+ * Notion-like styling for the TipTap editor
+ */
+
+.tiptap-wrapper {
+  width: 100%;
+  min-height: 100%;
+}
+
+.tiptap-editor {
+  outline: none;
+  min-height: 300px;
+  padding: 0;
+  font-family: 'Inter', 'Roboto', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* Placeholder styling */
+.tiptap-is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
+/* Paragraph styling */
+.tiptap-editor p {
+  margin: 0.5rem 0;
+  min-height: 1.5em;
+}
+
+.tiptap-editor p:first-child {
+  margin-top: 0;
+}
+
+.tiptap-editor p:last-child {
+  margin-bottom: 0;
+}
+
+/* Heading styles */
+.tiptap-editor h1 {
+  font-size: 2em;
+  font-weight: 700;
+  margin: 1.5rem 0 0.5rem;
+  line-height: 1.2;
+}
+
+.tiptap-editor h1:first-child {
+  margin-top: 0;
+}
+
+.tiptap-editor h2 {
+  font-size: 1.5em;
+  font-weight: 600;
+  margin: 1.25rem 0 0.5rem;
+  line-height: 1.3;
+}
+
+.tiptap-editor h3 {
+  font-size: 1.25em;
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+  line-height: 1.4;
+}
+
+/* List styles - Ensure bullets and numbers are always visible */
+.tiptap-editor ul,
+.tiptap-editor ol {
+  margin: 0.5rem 0 !important;
+  padding-left: 1.5rem !important;
+  list-style-position: outside !important;
+  list-style-type: disc !important; /* Default for ul */
+}
+
+/* Bullet lists */
+.tiptap-editor ul,
+.tiptap-editor ul[class*="bullet"] {
+  list-style-type: disc !important;
+  padding-left: 1.5rem !important;
+}
+
+.tiptap-editor ul ul,
+.tiptap-editor ul ul[class*="bullet"] {
+  list-style-type: circle !important;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.tiptap-editor ul ul ul,
+.tiptap-editor ul ul ul[class*="bullet"] {
+  list-style-type: square !important;
+}
+
+/* Ordered lists */
+.tiptap-editor ol,
+.tiptap-editor ol[class*="ordered"] {
+  list-style-type: decimal !important;
+  padding-left: 1.5rem !important;
+}
+
+.tiptap-editor ol ol,
+.tiptap-editor ol ol[class*="ordered"] {
+  list-style-type: lower-alpha !important;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.tiptap-editor ol ol ol,
+.tiptap-editor ol ol ol[class*="ordered"] {
+  list-style-type: lower-roman !important;
+}
+
+/* List items - ensure bullets/numbers are visible */
+.tiptap-editor li {
+  margin: 0.25rem 0 !important;
+  padding-left: 0.25rem !important;
+  display: list-item !important;
+  list-style-position: outside !important;
+}
+
+.tiptap-editor ul li,
+.tiptap-editor ul li[class*="list-item"] {
+  list-style-type: disc !important;
+}
+
+.tiptap-editor ol li,
+.tiptap-editor ol li[class*="list-item"] {
+  list-style-type: decimal !important;
+}
+
+.tiptap-editor li p {
+  margin: 0 !important;
+  display: inline !important;
+}
+
+/* Nested lists */
+.tiptap-editor li > ul,
+.tiptap-editor li > ol {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+/* Custom class support (if using HTMLAttributes) - Higher specificity */
+.tiptap-editor .tiptap-bullet-list,
+.tiptap-editor .tiptap-ordered-list {
+  margin: 0.5rem 0;
+  padding-left: 1.5rem !important;
+  list-style-position: outside !important;
+}
+
+.tiptap-editor .tiptap-bullet-list {
+  list-style-type: disc !important;
+}
+
+.tiptap-editor .tiptap-ordered-list {
+  list-style-type: decimal !important;
+}
+
+.tiptap-editor .tiptap-bullet-list li,
+.tiptap-editor .tiptap-ordered-list li {
+  margin: 0.25rem 0;
+  padding-left: 0.25rem;
+  display: list-item !important;
+  list-style-position: outside !important;
+}
+
+.tiptap-editor .tiptap-bullet-list li {
+  list-style-type: disc !important;
+}
+
+.tiptap-editor .tiptap-ordered-list li {
+  list-style-type: decimal !important;
+}
+
+.tiptap-editor .tiptap-bullet-list li p,
+.tiptap-editor .tiptap-ordered-list li p {
+  margin: 0;
+  display: inline;
+}
+
+/* Blockquote styling */
+.tiptap-blockquote {
+  border-left: 3px solid #e5e7eb;
+  padding-left: 1rem;
+  margin: 0.5rem 0;
+  color: #6b7280;
+  font-style: italic;
+}
+
+[data-theme='dark'] .tiptap-blockquote {
+  border-left-color: #4b5563;
+  color: #9ca3af;
+}
+
+/* Code block styling */
+.tiptap-code-block {
+  background-color: #f3f4f6;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  margin: 0.5rem 0;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-x: auto;
+}
+
+[data-theme='dark'] .tiptap-code-block {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+/* Inline code styling */
+.tiptap-editor code {
+  background-color: #f3f4f6;
+  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.875em;
+}
+
+[data-theme='dark'] .tiptap-editor code {
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+/* Bold and italic */
+.tiptap-editor strong {
+  font-weight: 600;
+}
+
+.tiptap-editor em {
+  font-style: italic;
+}
+
+/* Link styling */
+.tiptap-editor a {
+  color: #2563eb;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+[data-theme='dark'] .tiptap-editor a {
+  color: #60a5fa;
+}
+
+.tiptap-editor a:hover {
+  opacity: 0.8;
+}
+
+/* Horizontal rule */
+.tiptap-editor hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 1.5rem 0;
+}
+
+[data-theme='dark'] .tiptap-editor hr {
+  border-top-color: #4b5563;
+}
+
+/* Selection styling */
+.tiptap-editor ::selection {
+  background-color: rgba(37, 99, 235, 0.2);
+}
+
+[data-theme='dark'] .tiptap-editor ::selection {
+  background-color: rgba(96, 165, 250, 0.3);
+}
+
+/* Focus styling */
+.tiptap-editor:focus {
+  outline: none;
+}
+
+/* Typography enhancements */
+.tiptap-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9ca3af;
+  pointer-events: none;
+  height: 0;
+}
+
