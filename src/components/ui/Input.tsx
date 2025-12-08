@@ -1,6 +1,6 @@
 import { TextField, TextFieldProps } from '@mui/material';
 
-interface InputProps extends Omit<TextFieldProps, 'variant'> {
+interface InputProps extends Omit<TextFieldProps, 'variant' | 'error'> {
   label?: string;
   error?: string;
 }

@@ -17,7 +17,7 @@ export default function DocumentCard({ document, onDelete, isOwner = false }: Do
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const menuOpen = Boolean(anchorEl);
 
-  const handleMoreClick = (e: React.MouseEvent) => {
+  const handleMoreClick = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setAnchorEl(e.currentTarget);

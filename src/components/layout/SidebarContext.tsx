@@ -19,8 +19,11 @@ export const useSidebar = () => {
     // Return a default context if not within provider (for public pages)
     return {
       isCollapsed: false,
+      isMobileOpen: false,
       toggleSidebar: () => {},
+      toggleMobileSidebar: () => {},
       setCollapsed: () => {},
+      closeMobileSidebar: () => {},
     };
   }
   return context;

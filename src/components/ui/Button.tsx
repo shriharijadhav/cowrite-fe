@@ -1,6 +1,6 @@
 import { Button as MUIButton, ButtonProps as MUIButtonProps } from '@mui/material';
 
-interface ButtonProps extends Omit<MUIButtonProps, 'variant'> {
+interface ButtonProps extends Omit<MUIButtonProps, 'variant' | 'size'> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
 }

@@ -18,7 +18,7 @@ export default function DocumentListItem({ document, onMoreClick, onDelete, isOw
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const menuOpen = Boolean(anchorEl);
 
-  const handleMoreClick = (e: React.MouseEvent) => {
+  const handleMoreClick = (e: React.MouseEvent<HTMLElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setAnchorEl(e.currentTarget);

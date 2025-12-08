@@ -298,5 +298,6 @@ export const {
   useSignInMutation,
   useLogoutMutation,
   useCheckAuthStatusQuery,
+  useRefreshTokenMutation,
 } = authApi;
 

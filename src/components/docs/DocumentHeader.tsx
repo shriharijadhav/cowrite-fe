@@ -39,7 +39,14 @@ export default function DocumentHeader() {
           Manage and organize your documents
         </Typography>
       </Box>
-      <Link href="/docs/new" style={{ textDecoration: 'none', width: { xs: '100%', sm: 'auto' } }}>
+      <Box
+        component={Link}
+        href="/docs/new"
+        sx={{
+          textDecoration: 'none',
+          width: { xs: '100%', sm: 'auto' },
+        }}
+      >
         <Button 
           variant="primary" 
           size="md"
@@ -59,7 +66,7 @@ export default function DocumentHeader() {
             New
           </Box>
         </Button>
-      </Link>
+      </Box>
     </Box>
   );
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Box, Container, Grid, Typography, useTheme } from '@mui/material';
+import { Box, Container, Typography, useTheme } from '@mui/material';
 
 export default function Footer() {
   const theme = useTheme();
@@ -15,8 +15,15 @@ export default function Footer() {
       }}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={4}>
-          <Grid item xs={12} md={4}>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            gap: 4,
+            flexWrap: 'wrap',
+          }}
+        >
+          <Box sx={{ flex: { xs: '1 1 100%', md: '1 1 0' }, minWidth: { md: 0 } }}>
             <Link href="/" style={{ textDecoration: 'none', color: 'inherit' }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
                 CoWrite
@@ -25,9 +32,9 @@ export default function Footer() {
             <Typography variant="body2" sx={{ color: theme.palette.text.secondary }}>
               Collaborative writing made simple.
             </Typography>
-          </Grid>
+          </Box>
           
-          <Grid item xs={12} md={4}>
+          <Box sx={{ flex: { xs: '1 1 100%', md: '1 1 0' }, minWidth: { md: 0 } }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
               Product
             </Typography>
@@ -53,9 +60,9 @@ export default function Footer() {
                 Profile
               </Link>
             </Box>
-          </Grid>
+          </Box>
           
-          <Grid item xs={12} md={4}>
+          <Box sx={{ flex: { xs: '1 1 100%', md: '1 1 0' }, minWidth: { md: 0 } }}>
             <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 2 }}>
               Legal
             </Typography>
@@ -81,8 +88,8 @@ export default function Footer() {
                 Terms of Service
               </Link>
             </Box>
-          </Grid>
-        </Grid>
+          </Box>
+        </Box>
         
         <Box
           sx={{
