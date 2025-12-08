@@ -41,12 +41,12 @@ graph TB
 
 ## Current Implementation Status
 
-### ✅ Implemented Features
+### Implemented Features
 
 1. **Authentication Feature** - Fully implemented
 2. **Theme System** - Fully implemented
 
-### 🚧 Planned Features
+### Planned Features
 
 1. **Documents Feature** - Partially implemented (UI only)
 2. **Collaboration Feature** - Planned
@@ -57,7 +57,7 @@ graph TB
 
 ### Overview
 
-The authentication feature handles user login, registration, logout, and session management.
+The authentication feature handles user login, registration, logout, and session management. User registration now uses firstName and lastName (with lastName optional) instead of a single name field.
 
 ### Structure
 
@@ -164,21 +164,33 @@ const user = useAppSelector(selectCurrentUser);
 **File**: `src/types/auth.types.ts`
 
 **Types**:
-- `User` - User object
+- `User` - User object with firstName, lastName, fullName
 - `AuthState` - Redux state shape
 - `LoginCredentials` - Login form data
-- `RegisterCredentials` - Registration form data
+- `RegisterCredentials` - Registration form data (firstName, lastName, email, password, confirmPassword)
 - `AuthResponse` - API response shape
+
+**User Model**:
+```typescript
+interface User {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName?: string | null;
+  fullName: string; // Computed: firstName + lastName or just firstName
+  avatar?: string;
+}
+```
 
 ---
 
 ## Documents Feature
 
-**Status**: ✅ Partially Implemented (UI Complete)
+**Status**: Fully Implemented
 
 ### Overview
 
-The documents feature handles document listing, search, and view management. Document editing is planned.
+The documents feature handles complete document management including creation, editing, sharing, deletion, and trash management. All CRUD operations are implemented with full API integration.
 
 ### Current Structure
 
@@ -186,6 +198,7 @@ The documents feature handles document listing, search, and view management. Doc
 src/
 ├── app/docs/page.tsx              # Docs dashboard page
 ├── app/(docs)/[id]/page.tsx       # Document editor page
+├── app/trash/page.tsx             # Trash page
 ├── components/docs/                # Document components
 │   ├── DocumentCard.tsx           # Grid view card
 │   ├── DocumentListItem.tsx       # List view item
@@ -197,35 +210,45 @@ src/
 │   ├── SearchBar.tsx              # Search input
 │   ├── ViewToggle.tsx             # Grid/list toggle
 │   ├── EmptyState.tsx             # Empty state
-│   └── SidebarDocumentItem.tsx    # Sidebar item
+│   ├── SidebarDocumentItem.tsx    # Sidebar item
+│   ├── ShareDocumentModal.tsx     # Share document modal
+│   ├── DeleteDocumentDialog.tsx   # Delete confirmation dialog
+│   └── RestoreDocumentDialog.tsx  # Restore confirmation dialog
+├── store/api/documentsApi.ts       # RTK Query document endpoints
 └── types/docs.types.ts            # Document types
 ```
 
 ### Current Implementation
 
 **Components**:
-- ✅ Document grid/list views with responsive layouts
-- ✅ Search functionality (client-side filtering)
-- ✅ View toggle (grid/list modes)
-- ✅ Statistics display (total docs, recent)
-- ✅ Empty state handling
-- ✅ Responsive design (mobile-first)
-- ✅ Document cards with metadata
-- ✅ Category chips
-- ✅ Recent documents in sidebar
+- Document grid/list views with responsive layouts
+- Search functionality (client-side filtering)
+- View toggle (grid/list modes)
+- Statistics display (total docs, recent)
+- Empty state handling
+- Responsive design (mobile-first)
+- Document cards with metadata
+- Category chips
+- Recent documents in sidebar
 
 **Features**:
-- ✅ Responsive grid (1/2/3/4 columns based on screen size)
-- ✅ Real-time search filtering
-- ✅ Grid and list view modes
-- ✅ Statistics cards
-- ✅ Empty state with contextual messaging
-- ✅ Mobile drawer sidebar
-- ✅ Collapsible desktop sidebar
+- Responsive grid (1/2/3/4/5 columns based on screen size)
+- Real-time search filtering
+- Grid and list view modes
+- Statistics cards
+- Empty state with contextual messaging
+- Mobile drawer sidebar
+- Collapsible desktop sidebar
+- Document sharing with role-based permissions
+- Document deletion (soft delete with trash)
+- Trash management (restore or permanent delete)
+- Permission-based access control (owner/editor/viewer)
+- Shared document expiry dates
+- Compact card/list item design
 
 ### Editor Feature
 
-**Status**: ✅ Implemented
+**Status**: Implemented
 
 **Location**: `src/components/editor/`, `src/app/(docs)/[id]/page.tsx`, `src/hooks/useAutoSave.ts`
 
@@ -235,23 +258,23 @@ src/
 - `TipTapEditor.css` - Notion-like styling
 
 **Features**:
-- ✅ **Rich Text Editing**: TipTap-based editor with Notion-like experience
-- ✅ **Formatting Options**:
+- **Rich Text Editing**: TipTap-based editor with Notion-like experience
+- **Formatting Options**:
   - Bold, Italic
   - Headings (H1, H2, H3) with dropdown selector
   - Bullet and numbered lists
   - Blockquotes
   - Code blocks
-- ✅ **Auto-save**: Debounced auto-save (2s delay) with status indicator
-- ✅ **Keyboard Shortcuts**: Ctrl+B (Bold), Ctrl+I (Italic), Ctrl+Z (Undo), etc.
-- ✅ **Theme Support**: Light/dark mode styling
-- ✅ **SSR-safe**: Prevents hydration issues
-- ✅ **World-class UX**: 
+- **Auto-save**: Debounced auto-save (2s delay) with status indicator
+- **Keyboard Shortcuts**: Ctrl+B (Bold), Ctrl+I (Italic), Ctrl+Z (Undo), etc.
+- **Theme Support**: Light/dark mode styling
+- **SSR-safe**: Prevents hydration issues
+- **World-class UX**: 
   - Visual heading preview in dropdown
   - Active state indicators
   - Smooth transitions
   - Tooltips with keyboard shortcuts
-- ✅ **Data Storage**: JSON format (TipTap's native format)
+- **Data Storage**: JSON format (TipTap's native format)
 
 **Data Format**:
 Documents are stored as TipTap JSON:
@@ -270,8 +293,11 @@ Documents are stored as TipTap JSON:
 **Auto-save Implementation**:
 - Uses `useAutoSave` hook with 2s debounce
 - Saves both content and title
-- Shows save status in toolbar
+- Shows save status using Snackbar (bottom-right)
+- "Saving..." shown during save (info, blue)
+- "Saved" shown for 2 seconds after save (success, green)
 - Prevents excessive API calls
+- No UI shifts (Snackbar overlay)
 
 **Editor Extensions**:
 - StarterKit (headings, lists, bold, italic, etc.)
@@ -279,42 +305,204 @@ Documents are stored as TipTap JSON:
 - Typography extension
 
 **Future Enhancements**:
-- 🚧 Image support
-- 🚧 Table support
-- 🚧 Link support
-- 🚧 Real-time collaboration
-- 🚧 AI-powered features
+- Image support
+- Table support
+- Link support
+- Real-time collaboration
+- AI-powered features
 
-### Redux Slice (Planned)
+### RTK Query API
 
-**Planned State**:
+**File**: `src/store/api/documentsApi.ts`
+
+**Implemented Endpoints**:
+- `useGetDocumentsQuery` - Fetch all documents
+- `useGetDocumentQuery` - Fetch single document
+- `useCreateDocumentMutation` - Create new document
+- `useUpdateDocumentMutation` - Update document
+- `useDeleteDocumentMutation` - Soft delete document (move to trash)
+- `useGetTrashDocumentsQuery` - Fetch documents in trash
+- `useRestoreDocumentMutation` - Restore document from trash
+- `usePermanentlyDeleteDocumentMutation` - Permanently delete document
+- `useShareDocumentMutation` - Share document with user
+
+**Features**:
+- Automatic cache invalidation
+- Optimistic updates
+- Error handling
+- Loading states
+- Tag-based cache management
+
+---
+
+## Access Control Feature
+
+**Status**: Fully Implemented
+
+### Overview
+
+Comprehensive document access control system with role-based permissions, following industry best practices with excellent UX.
+
+### Permission Roles
+
+1. **Owner** (`owner`)
+   - Full control: view, edit, delete, share
+   - Document author is always owner
+   - Can grant/revoke permissions
+   - Shows "Owner" badge (green)
+
+2. **Editor** (`editor`)
+   - Can view and edit
+   - Cannot delete or change sharing
+   - Cannot grant permissions
+   - Shows "Editor" badge (primary)
+
+3. **Viewer** (`viewer`)
+   - Read-only access
+   - Cannot edit, delete, or share
+   - Can view document content
+   - Shows "View Only" badge (blue)
+
+### Frontend Implementation
+
+#### Error Handling (`src/app/(docs)/[id]/page.tsx`)
+
+**403 Access Denied UI**:
+- Large warning icon
+- Clear message: "Access Denied"
+- Helpful description explaining the restriction
+- Info alert with guidance
+- Navigation buttons: "Go to Documents" and "Go Home"
+
+**404 Not Found UI**:
+- Large error icon
+- Clear message: "Document Not Found"
+- Helpful description
+- Navigation options
+
+#### Permission Indicators
+
+**Document Editor**:
+- Permission badge bar above toolbar showing:
+  - "View Only" (blue) for viewers
+  - "Editor" (primary) for editors
+  - "Owner" (green) for owners
+- Shows "Owned by {author}" for non-owners
+- View-only banner alert for viewers
+
+**Document List/Dashboard**:
+- Permission chips on document cards:
+  - "View Only" badge for viewer role
+  - "Editor" badge for editor role
+- Only shown for shared documents (not owners)
+
+#### Read-Only Mode
+
+**For Viewers**:
+- Editor toolbar disabled (`disabled={!canEdit || isViewer}`)
+- Editor set to read-only (`editable: canEdit && !isViewer`)
+- Title field disabled
+- View-only banner alert
+- No auto-save (content updates disabled)
+
+**Visual Feedback**:
+- Disabled toolbar buttons
+- Disabled title field (but still readable)
+- Clear "View Only" indicators
+- Helpful message explaining restrictions
+
+### UX Best Practices Applied
+
+1. **Clear Communication**:
+   - Permission badges show role at a glance
+   - Error messages explain what happened and why
+   - View-only banner explains restrictions
+
+2. **Visual Indicators**:
+   - Color-coded permission badges:
+     - Blue (info) for View Only
+     - Primary for Editor
+     - Green (success) for Owner
+   - Icons for quick recognition
+   - Consistent design language
+
+3. **Graceful Degradation**:
+   - Viewers can still see content
+   - Disabled controls are clearly marked
+   - Helpful guidance on how to get access
+
+4. **Security**:
+   - Backend enforces all permissions
+   - Frontend reflects backend permissions
+   - No sensitive data exposed in errors
+
+5. **User Guidance**:
+   - Clear error messages
+   - Actionable next steps
+   - Contact information hints (request access)
+
+### Testing Scenarios
+
+1. **Owner Access**:
+   - Can view, edit, delete
+   - Shows "Owner" badge
+   - All controls enabled
+
+2. **Editor Access**:
+   - Can view and edit
+   - Cannot delete
+   - Shows "Editor" badge
+   - Edit controls enabled
+
+3. **Viewer Access**:
+   - Can view only
+   - Cannot edit or delete
+   - Shows "View Only" badge
+   - All edit controls disabled
+   - View-only banner displayed
+
+4. **No Access (403)**:
+   - Shows "Access Denied" page
+   - Clear error message
+   - Navigation options provided
+
+5. **Document Not Found (404)**:
+   - Shows "Document Not Found" page
+   - Helpful message
+   - Navigation options
+
+### API Integration
+
+**Document Response with Permissions**:
 ```typescript
-interface DocumentsState {
-  items: Document[];
-  currentDocument: Document | null;
-  isLoading: boolean;
-  error: string | null;
-  searchQuery: string;
-  filters: DocumentFilters;
+{
+  id: string;
+  title: string;
+  content: any;
+  author: string;
+  permissions: {
+    role: 'viewer' | 'editor' | 'owner';
+    canView: boolean;
+    canEdit: boolean;
+    canDelete: boolean;
+    canShare: boolean;
+    isOwner: boolean;
+  }
 }
 ```
 
-**Planned Actions**:
-- 🚧 `fetchDocuments` - Load all documents
-- 🚧 `fetchDocument` - Load single document
-- 🚧 `createDocument` - Create new document
-- 🚧 `updateDocument` - Update document
-- 🚧 `deleteDocument` - Delete document
-- 🚧 `searchDocuments` - Search documents
+**Permission Checks**:
+- Frontend checks `permissions.canEdit` before enabling editor
+- Frontend checks `permissions.canDelete` before showing delete button
+- Frontend checks `permissions.isOwner` before showing share button
+- Backend validates all operations server-side
 
-### Service Layer (Planned)
+### Future Enhancements
 
-**Planned Methods**:
-- 🚧 `getDocuments()` - Fetch all documents
-- 🚧 `getDocument(id)` - Fetch single document
-- 🚧 `createDocument(data)` - Create document
-- 🚧 `updateDocument(id, data)` - Update document
-- 🚧 `deleteDocument(id)` - Delete document
+1. **Sharing UI**: Enhanced share button for owners
+2. **Permission Management**: UI to grant/revoke permissions
+3. **Request Access**: Button to request permission from owner
+4. **Activity Log**: Track who accessed/edited documents
 
 ---
 

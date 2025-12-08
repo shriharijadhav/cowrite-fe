@@ -19,6 +19,7 @@ export {
   useSignInMutation,
   useLogoutMutation,
   useCheckAuthStatusQuery,
+  useRefreshTokenMutation,
 } from './authApi';
 
 export {
@@ -26,5 +27,10 @@ export {
   useUpdateDocumentMutation,
   useGetDocumentsQuery,
   useGetDocumentQuery,
+  useShareDocumentMutation,
+  useDeleteDocumentMutation,
+  useGetTrashDocumentsQuery,
+  useRestoreDocumentMutation,
+  usePermanentlyDeleteDocumentMutation,
 } from './documentsApi';
 

@@ -1,30 +1,62 @@
-import { Snackbar, Alert, AlertProps } from '@mui/material';
+import { Snackbar, Alert, AlertProps, SnackbarOrigin } from '@mui/material';
 
-interface ToastProps {
+export type SnackbarType = 'success' | 'error' | 'info' | 'warning';
+
+interface SnackbarComponentProps {
   message: string;
-  type?: 'success' | 'error' | 'info' | 'warning';
-  isVisible: boolean;
+  type?: SnackbarType;
+  open: boolean;
   onClose: () => void;
+  autoHideDuration?: number | null;
+  anchorOrigin?: SnackbarOrigin;
 }
 
-export default function Toast({
+/**
+ * Reusable Snackbar component with type-based styling
+ * 
+ * Best practices:
+ * - Bottom-center for general notifications (default)
+ * - Bottom-right for non-critical updates
+ * - Success: Green (confirms actions)
+ * - Error: Red (critical issues)
+ * - Info: Blue (informational messages)
+ * - Warning: Orange/Yellow (warnings)
+ * 
+ * @example
+ * <SnackbarComponent
+ *   message="Document saved successfully!"
+ *   type="success"
+ *   open={isOpen}
+ *   onClose={handleClose}
+ * />
+ */
+export default function SnackbarComponent({
   message,
   type = 'info',
-  isVisible,
+  open,
   onClose,
-}: ToastProps) {
-  const severity: AlertProps['severity'] = type === 'success' ? 'success' : 
-                                           type === 'error' ? 'error' : 
-                                           type === 'warning' ? 'warning' : 'info';
+  autoHideDuration = 6000,
+  anchorOrigin = { vertical: 'bottom', horizontal: 'center' },
+}: SnackbarComponentProps) {
+  const severity: AlertProps['severity'] = 
+    type === 'success' ? 'success' : 
+    type === 'error' ? 'error' : 
+    type === 'warning' ? 'warning' : 
+    'info';
 
   return (
     <Snackbar
-      open={isVisible}
-      autoHideDuration={6000}
+      open={open}
+      autoHideDuration={autoHideDuration}
       onClose={onClose}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      anchorOrigin={anchorOrigin}
     >
-      <Alert onClose={onClose} severity={severity} sx={{ width: '100%' }}>
+      <Alert 
+        onClose={onClose} 
+        severity={severity} 
+        sx={{ width: '100%' }}
+        variant="filled"
+      >
         {message}
       </Alert>
     </Snackbar>

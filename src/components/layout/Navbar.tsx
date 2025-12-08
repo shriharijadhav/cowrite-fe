@@ -62,13 +62,10 @@ export default function Navbar({ showAuth = true }: NavbarProps) {
 
   // Get user initials for avatar
   const getUserInitials = () => {
-    if (user?.name) {
-      return user.name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2);
+    if (user?.firstName) {
+      const firstInitial = user.firstName[0].toUpperCase();
+      const lastInitial = user.lastName ? user.lastName[0].toUpperCase() : '';
+      return (firstInitial + lastInitial).slice(0, 2);
     }
     return user?.email?.[0].toUpperCase() || 'U';
   };
@@ -163,7 +160,7 @@ export default function Navbar({ showAuth = true }: NavbarProps) {
                 <MenuItem disabled>
                   <Box>
                     <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                      {user?.name || 'User'}
+                      {user?.fullName || 'User'}
                     </Typography>
                     <Typography variant="caption" sx={{ color: theme.palette.text.secondary }}>
                       {user?.email}

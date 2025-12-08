@@ -32,13 +32,14 @@ import { useEditor } from '@tiptap/react';
 
 interface EditorToolbarProps {
   editor: ReturnType<typeof useEditor> | null;
+  disabled?: boolean; // Disable all toolbar buttons (for view-only mode)
 }
 
 /**
  * Editor Toolbar Component
  * Provides formatting controls for the TipTap editor with world-class UX
  */
-export default function EditorToolbar({ editor }: EditorToolbarProps) {
+export default function EditorToolbar({ editor, disabled = false }: EditorToolbarProps) {
   const theme = useTheme();
   const [headingMenuAnchor, setHeadingMenuAnchor] = useState<null | HTMLElement>(null);
 
@@ -115,6 +116,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleBold().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('bold')
@@ -145,6 +147,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleItalic().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('italic')
@@ -186,6 +189,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={handleHeadingClick}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor:
@@ -407,6 +411,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleBulletList().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('bulletList')
@@ -437,6 +442,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('orderedList')
@@ -474,6 +480,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleBlockquote().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('blockquote')
@@ -499,6 +506,7 @@ export default function EditorToolbar({ editor }: EditorToolbarProps) {
           <IconButton
             size="small"
             onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+            disabled={disabled}
             sx={{
               minWidth: { xs: 36, sm: 40 },
               backgroundColor: isActive('codeBlock')

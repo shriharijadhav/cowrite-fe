@@ -32,12 +32,25 @@ function LoginPageContent() {
   // Handle errors
   useEffect(() => {
     if (signInError) {
-      if ('data' in signInError && signInError.data) {
-        const errorData = signInError.data as { message?: string };
-        setError(errorData.message || 'Sign in failed. Please try again.');
-      } else {
-        setError('Sign in failed. Please try again.');
+      let errorMessage = 'Sign in failed. Please try again.';
+      
+      // RTK Query error structure: { status, data, error }
+      if ('data' in signInError) {
+        const errorData = signInError.data as any;
+        // Backend returns: { success: false, message: "..." }
+        if (errorData?.message) {
+          errorMessage = errorData.message;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+      } else if ('error' in signInError) {
+        const errorObj = signInError.error as any;
+        if (errorObj?.message) {
+          errorMessage = errorObj.message;
+        }
       }
+      
+      setError(errorMessage);
     }
   }, [signInError]);
 
@@ -56,8 +69,17 @@ function LoginPageContent() {
       }));
       
       // Navigation handled by useEffect
-    } catch (error) {
-      // Error handling done in useEffect
+    } catch (error: any) {
+      // Extract error message for immediate display
+      let errorMessage = 'Sign in failed. Please try again.';
+      
+      if (error?.data?.message) {
+        errorMessage = error.data.message;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      setError(errorMessage);
       console.error('Login error:', error);
     }
   };

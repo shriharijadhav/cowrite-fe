@@ -15,7 +15,7 @@ flowchart TB
         Routes --> Error
     end
 
-    subgraph Components["🧩 src/components - UI Components"]
+    subgraph Components["src/components - UI Components"]
         direction TB
         EditorComponents["Editor Components"]
         EditorComponents --> EditorCore["Editor.tsx<br/>(TipTap Instance)"]
@@ -34,7 +34,7 @@ flowchart TB
         LayoutComponents --> Footer["Footer.tsx"]
     end
 
-    subgraph Features["🎯 src/features - Feature Modules"]
+    subgraph Features["src/features - Feature Modules"]
         direction TB
         Auth["auth/"]
         Auth --> AuthComponents["Auth Components"]
@@ -52,7 +52,7 @@ flowchart TB
         Collaboration --> CollabUtils["Collaboration Utils"]
     end
 
-    subgraph Core["⚙️ src/lib - Core Utilities"]
+    subgraph Core["src/lib - Core Utilities"]
         direction TB
         Services["Services"]
         Services --> ApiClient["api-client.ts<br/>(HTTP Client)"]
@@ -70,7 +70,7 @@ flowchart TB
         Config --> ConfigFile["config.ts"]
     end
 
-    subgraph State["🔄 Redux Toolkit State Management"]
+    subgraph State["Redux Toolkit State Management"]
         direction TB
         Store["src/store"]
         Store --> StoreConfig["store.ts<br/>(Store Configuration)"]
@@ -97,7 +97,7 @@ flowchart TB
         Hooks --> StoreConfig
     end
 
-    subgraph Types["📝 Type Definitions"]
+    subgraph Types["Type Definitions"]
         direction TB
         SharedTypes["src/types"]
         SharedTypes --> ApiTypes["api.types.ts"]
@@ -106,7 +106,7 @@ flowchart TB
         SharedTypes --> EditorTypes["editor.types.ts"]
     end
 
-    subgraph Styles["🎨 Styling"]
+    subgraph Styles["Styling"]
         direction TB
         GlobalStyles["src/app/globals.css"]
         TailwindConfig["tailwind.config.ts"]

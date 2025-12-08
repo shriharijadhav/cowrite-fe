@@ -8,9 +8,10 @@ This document describes all pages and routes in the CoWrite-FE application.
 |-------|------|-----------|-------------|
 | Landing | `/` | No | Home/landing page with hero section |
 | Login | `/login` | No | User login page |
-| Register | `/register` | No | User registration page |
+| Register | `/register` | No | User registration page (firstName/lastName) |
 | Docs Dashboard | `/docs` | Yes | Documents list and management |
-| Document Editor | `/[id]` | Yes | Collaborative document editor |
+| Document Editor | `/[id]` | Yes | Collaborative document editor with sharing |
+| Trash | `/trash` | Yes | Deleted documents management |
 | Profile | `/profile` | Yes | User profile and settings |
 | 404 | `/404` | No | Page not found |
 | Loading | Global | No | Loading state UI |
@@ -146,7 +147,8 @@ const handleSubmit = async (e: React.FormEvent) => {
 - MUI `Paper`, `Alert`, `Typography`
 
 **Form Fields**:
-- Full Name (required)
+- First Name (required, 1-50 characters)
+- Last Name (optional, max 50 characters)
 - Email (required, type: email)
 - Password (required, type: password, min 6 characters)
 - Confirm Password (required, must match password)
@@ -168,7 +170,13 @@ if (password !== confirmPassword) {
   setLocalError('Passwords do not match');
   return;
 }
-dispatch(registerUser({ name, email, password, confirmPassword }));
+dispatch(registerUser({ 
+  firstName, 
+  lastName: lastName.trim() || undefined,
+  email, 
+  password, 
+  confirmPassword 
+}));
 ```
 
 ---
@@ -212,8 +220,9 @@ dispatch(registerUser({ name, email, password, confirmPassword }));
 - Redirects to `/login` if not authenticated
 
 **State Management**:
-- Currently uses mock data
-- Future: Will use Redux `documentSlice` for document list
+- Uses RTK Query `useGetDocumentsQuery` for document list
+- Real-time data fetching with automatic cache updates
+- Optimistic updates for mutations
 
 **Responsive Breakpoints**:
 - Mobile (< 600px): 1 column grid, stacked layout
@@ -236,21 +245,26 @@ export default function DocsDashboardPage() {
 
 ### 5. Document Editor (`/[id]`)
 
-**File**: `src/app/(docs)/[id]/page.tsx` (143 lines)
+**File**: `src/app/(docs)/[id]/page.tsx` (996 lines)
 
 **Purpose**: 
 - Collaborative document editing
 - Rich text editor with formatting toolbar
-- Real-time collaboration (future)
-- Presence indicators
+- Document sharing with role-based permissions
+- Document deletion (soft delete)
+- Save status with Snackbar notifications
+- Active users display
 
 **Components Used**:
 - `Header` - Navigation
 - `Sidebar` - Responsive collapsible sidebar
 - `TipTapEditor` - Main TipTap editor component
 - `EditorToolbar` - Formatting toolbar
+- `ShareDocumentModal` - Share document with users
+- `DeleteDocumentDialog` - Delete confirmation
+- `SnackbarComponent` - Save status notifications
 - `useAutoSave` - Auto-save hook
-- MUI `TextField`, `Paper`, `Container`, `Typography`
+- MUI `TextField`, `Paper`, `Container`, `Typography`, `Avatar`, `AvatarGroup`
 
 **Features**:
 - **Responsive Design**:
@@ -274,9 +288,28 @@ export default function DocsDashboardPage() {
   - Responsive icon sizes
 - **Auto-save**: 
   - Debounced auto-save (2s delay)
-  - Save status indicator
+  - Save status via Snackbar (bottom-right)
+  - "Saving..." shown during save (info, blue)
+  - "Saved" shown for 2 seconds after save (success, green)
   - Saves both content and title
-- **Presence indicators**: Active users display
+- **Document Sharing**:
+  - Share button (owner only)
+  - Email input with role selection (viewer/editor)
+  - Optional expiry date and time
+  - Date/time pickers (24-hour format)
+  - Shared users displayed with avatars
+- **Document Deletion**:
+  - Delete button (owner only)
+  - Soft delete (moves to trash)
+  - 7-day retention period
+- **Permission System**:
+  - Role-based access (owner/editor/viewer)
+  - Permission checks for actions
+  - Expiry date warnings
+- **Active Users Display**:
+  - Shows shared users with avatars
+  - AvatarGroup with tooltips
+  - Owner displayed first
 - **Full height layout**: No gaps, seamless design
 
 **Editor Features**:
@@ -306,7 +339,50 @@ export default function DocumentEditorPage() {
 
 ---
 
-### 6. Profile Page (`/profile`)
+### 6. Trash Page (`/trash`)
+
+**File**: `src/app/trash/page.tsx`
+
+**Purpose**: 
+- Manage deleted documents
+- Restore documents from trash
+- Permanently delete documents
+- View days remaining until permanent deletion
+
+**Components Used**:
+- `Header` - Navigation
+- `Sidebar` - Responsive collapsible sidebar
+- `RestoreDocumentDialog` - Restore confirmation
+- `DeleteDocumentDialog` - Permanent delete confirmation
+- MUI `Box`, `Container`, `Typography`, `Button`, `Chip`, `Menu`
+
+**Features**:
+- **Document List**: Shows all deleted documents
+- **Days Remaining**: Displays days until permanent deletion (7-day retention)
+- **Restore**: Restore documents back to main list
+- **Permanent Delete**: Immediately delete documents (cannot be restored)
+- **Empty State**: Message when trash is empty
+- **Menu Actions**: Context menu for each document
+
+**State Management**:
+- Uses RTK Query `useGetTrashDocumentsQuery`
+- Uses `useRestoreDocumentMutation` for restoration
+- Uses `usePermanentlyDeleteDocumentMutation` for permanent deletion
+
+**Protected Route**: 
+- Yes - Wrapped in `ProtectedRoute` component
+- Redirects to `/login` if not authenticated
+
+**Example**:
+```tsx
+const { data: documents } = useGetTrashDocumentsQuery();
+const [restoreDocument] = useRestoreDocumentMutation();
+const [permanentlyDeleteDocument] = usePermanentlyDeleteDocumentMutation();
+```
+
+---
+
+### 7. Profile Page (`/profile`)
 
 **File**: `src/app/profile/page.tsx` (194 lines)
 
@@ -353,7 +429,7 @@ export default function ProfilePage() {
 
 ---
 
-### 7. 404 Page (`/not-found`)
+### 8. 404 Page (`/not-found`)
 
 **File**: `src/app/not-found.tsx`
 
@@ -380,7 +456,7 @@ export default function ProfilePage() {
 
 ---
 
-### 8. Loading State (`/loading`)
+### 9. Loading State (`/loading`)
 
 **File**: `src/app/loading.tsx`
 
@@ -399,7 +475,7 @@ export default function ProfilePage() {
 
 ---
 
-### 9. Error Boundary (`/error`)
+### 10. Error Boundary (`/error`)
 
 **File**: `src/app/error.tsx`
 
@@ -443,6 +519,7 @@ export default function Error({ error, reset }: ErrorProps) {
 Routes that require authentication:
 - `/docs` - Documents dashboard
 - `/[id]` - Document editor
+- `/trash` - Trash management
 - `/profile` - User profile
 
 **Implementation**: All protected routes are wrapped with `ProtectedRoute` component.

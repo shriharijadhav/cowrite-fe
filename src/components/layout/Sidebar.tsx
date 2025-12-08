@@ -20,6 +20,7 @@ import {
   Description, 
   Star,
   Archive,
+  Delete,
   Close,
 } from '@mui/icons-material';
 import { useSidebar } from './SidebarContext';
@@ -40,22 +41,20 @@ export default function Sidebar({ documents = [] }: SidebarProps) {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isTablet = useMediaQuery(theme.breakpoints.between('md', 'lg'));
   
-  const mockDocuments = documents.length > 0 ? documents : [
-    { id: '1', title: 'Getting Started', updatedAt: '2 hours ago' },
-    { id: '2', title: 'Project Notes', updatedAt: '1 day ago' },
-    { id: '3', title: 'Meeting Minutes', updatedAt: '3 days ago' },
-  ];
+  // Use real documents (already formatted with time ago)
+  const displayDocuments = documents || [];
 
   // Responsive sidebar width
   const sidebarWidth = isCollapsed && !isMobile ? 72 : 280;
   
   // Hide document list when collapsed to save space (desktop only)
-  const showDocumentList = (!isCollapsed || isMobile) && mockDocuments.length > 0;
+  const showDocumentList = (!isCollapsed || isMobile) && displayDocuments.length > 0;
   
   const navigationItems = [
     { icon: <Description />, label: 'All Documents', href: '/docs', count: null },
     { icon: <Star />, label: 'Starred', href: '/docs?filter=starred', count: null },
     { icon: <Archive />, label: 'Archived', href: '/docs?filter=archived', count: null },
+    { icon: <Delete />, label: 'Trash', href: '/trash', count: null },
   ];
 
   // Sidebar content component (reusable for drawer and permanent)
@@ -277,7 +276,7 @@ export default function Sidebar({ documents = [] }: SidebarProps) {
               Recent Documents
             </Typography>
             <List sx={{ p: 0 }}>
-              {mockDocuments.map((doc) => {
+              {displayDocuments.map((doc) => {
                 const isActive = pathname === `/${doc.id}` || pathname?.includes(`/${doc.id}`);
                 return (
                   <SidebarDocumentItem
@@ -293,9 +292,9 @@ export default function Sidebar({ documents = [] }: SidebarProps) {
         )}
         
         {/* Collapsed document icons (desktop only) */}
-        {isCollapsed && !isMobile && mockDocuments.length > 0 && (
+        {isCollapsed && !isMobile && displayDocuments.length > 0 && (
           <Box sx={{ mt: 1 }}>
-            {mockDocuments.slice(0, 5).map((doc) => {
+            {displayDocuments.slice(0, 5).map((doc) => {
               const isActive = pathname === `/${doc.id}` || pathname?.includes(`/${doc.id}`);
               return (
                 <SidebarDocumentItem

@@ -4,9 +4,10 @@ import DocumentCard from './DocumentCard';
 
 interface DocumentsGridProps {
   documents: Document[];
+  onDelete?: (documentId: string) => void;
 }
 
-export default function DocumentsGrid({ documents }: DocumentsGridProps) {
+export default function DocumentsGrid({ documents, onDelete }: DocumentsGridProps) {
   return (
     <Box
       sx={{
@@ -14,15 +15,20 @@ export default function DocumentsGrid({ documents }: DocumentsGridProps) {
         gridTemplateColumns: {
           xs: '1fr',
           sm: 'repeat(2, 1fr)',
-          md: 'repeat(2, 1fr)',
-          lg: 'repeat(3, 1fr)',
-          xl: 'repeat(4, 1fr)',
+          md: 'repeat(3, 1fr)',
+          lg: 'repeat(4, 1fr)',
+          xl: 'repeat(5, 1fr)',
         },
-        gap: { xs: 2, sm: 2.5, md: 3 },
+        gap: { xs: 1.5, sm: 2, md: 2 },
       }}
     >
       {documents.map((doc) => (
-        <DocumentCard key={doc.id} document={doc} />
+        <DocumentCard
+          key={doc.id}
+          document={doc}
+          onDelete={onDelete}
+          isOwner={doc.permissions?.isOwner || false}
+        />
       ))}
     </Box>
   );

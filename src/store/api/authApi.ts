@@ -17,11 +17,16 @@ import type { LoginCredentials, RegisterCredentials, AuthResponse, User } from '
 /**
  * Mock data generators
  */
-const generateMockUser = (email: string, name: string): User => ({
-  id: `user-${Date.now()}`,
-  email,
-  name,
-});
+const generateMockUser = (email: string, firstName: string, lastName?: string): User => {
+  const fullName = lastName ? `${firstName} ${lastName}`.trim() : firstName;
+  return {
+    id: `user-${Date.now()}`,
+    email,
+    firstName,
+    lastName: lastName || null,
+    fullName,
+  };
+};
 
 const generateMockTokens = () => ({
   accessToken: `mock-access-token-${Date.now()}`,
@@ -44,7 +49,8 @@ export const authApi = baseApi.injectEndpoints({
               // Log request with detailed info
               console.group(`📝 [RTK Query] Sign Up Request - MOCK API`);
               console.log('🔗 Endpoint:', endpoint);
-              console.log('👤 Name:', credentials.name);
+              console.log('👤 First Name:', credentials.firstName);
+              console.log('👤 Last Name:', credentials.lastName || '(not provided)');
               console.log('📧 Email:', credentials.email);
               console.log('🔑 Password:', credentials.password ? '••••••••' : '(empty)');
               console.log('📦 Full Payload:', { ...credentials, password: '••••••••', confirmPassword: '••••••••' });
@@ -54,7 +60,11 @@ export const authApi = baseApi.injectEndpoints({
               const { confirmPassword, ...registerData } = credentials;
 
               // Mock response
-              const mockUser = generateMockUser(registerData.email, registerData.name);
+              const mockUser = generateMockUser(
+                registerData.email, 
+                registerData.firstName, 
+                registerData.lastName
+              );
               const mockTokens = generateMockTokens();
 
               // Store tokens in localStorage
@@ -75,21 +85,25 @@ export const authApi = baseApi.injectEndpoints({
         : {
             // Real API mode: Use query property
             query: (credentials) => {
-              const { confirmPassword, ...registerData } = credentials;
+              // Send full payload including confirmPassword for backend validation
+              // Backend will validate and then strip confirmPassword in the service
               return {
                 url: ENDPOINTS.auth.signUp,
                 method: 'POST',
-                body: registerData,
+                body: credentials, // Include confirmPassword for validation
               };
             },
             // Transform response to match our AuthResponse type
             transformResponse: (response: any): AuthResponse => {
+              // Backend returns { success: true, data: { user, accessToken, refreshToken } }
+              const authData = response.data || response;
+              
               // Store tokens in localStorage
-              if (typeof window !== 'undefined' && response.accessToken) {
-                localStorage.setItem('accessToken', response.accessToken);
-                localStorage.setItem('refreshToken', response.refreshToken);
+              if (typeof window !== 'undefined' && authData.accessToken) {
+                localStorage.setItem('accessToken', authData.accessToken);
+                localStorage.setItem('refreshToken', authData.refreshToken);
               }
-              return response;
+              return authData;
             },
           }),
       invalidatesTags: ['User'],
@@ -125,7 +139,7 @@ export const authApi = baseApi.injectEndpoints({
               }
 
               // Mock response
-              const mockUser = generateMockUser(credentials.email, 'John Doe');
+              const mockUser = generateMockUser(credentials.email, 'John', 'Doe');
               const mockTokens = generateMockTokens();
 
               // Store tokens in localStorage
@@ -152,12 +166,15 @@ export const authApi = baseApi.injectEndpoints({
             }),
             // Transform response to match our AuthResponse type
             transformResponse: (response: any): AuthResponse => {
+              // Backend returns { success: true, data: { user, accessToken, refreshToken } }
+              const authData = response.data || response;
+              
               // Store tokens in localStorage
-              if (typeof window !== 'undefined' && response.accessToken) {
-                localStorage.setItem('accessToken', response.accessToken);
-                localStorage.setItem('refreshToken', response.refreshToken);
+              if (typeof window !== 'undefined' && authData.accessToken) {
+                localStorage.setItem('accessToken', authData.accessToken);
+                localStorage.setItem('refreshToken', authData.refreshToken);
               }
-              return response;
+              return authData;
             },
           }),
       invalidatesTags: ['User'],
@@ -213,7 +230,9 @@ export const authApi = baseApi.injectEndpoints({
               const mockUser: User = {
                 id: '1',
                 email: 'user@example.com',
-                name: 'John Doe',
+                firstName: 'John',
+                lastName: 'Doe',
+                fullName: 'John Doe',
               };
 
               const response: AuthResponse = {
@@ -234,16 +253,41 @@ export const authApi = baseApi.injectEndpoints({
             }),
             // Transform response to match our AuthResponse type
             transformResponse: (response: any): AuthResponse | null => {
-              if (!response) return null;
+              // Backend returns { success: true, data: { user, accessToken, refreshToken } }
+              if (!response || !response.data) return null;
+              
+              const authData = response.data;
+              
               // Store tokens if they're in the response
-              if (typeof window !== 'undefined' && response.accessToken) {
-                localStorage.setItem('accessToken', response.accessToken);
-                localStorage.setItem('refreshToken', response.refreshToken);
+              if (typeof window !== 'undefined' && authData.accessToken) {
+                localStorage.setItem('accessToken', authData.accessToken);
+                // Don't update refreshToken from /auth/me endpoint
               }
-              return response;
+              return authData;
             },
           }),
       providesTags: ['User'],
+    }),
+
+    /**
+     * Refresh token endpoint
+     * POST /auth/refresh
+     */
+    refreshToken: builder.mutation<{ accessToken: string }, { refreshToken: string }>({
+      query: (body) => ({
+        url: ENDPOINTS.auth.refreshToken,
+        method: 'POST',
+        body,
+      }),
+      transformResponse: (response: any): { accessToken: string } => {
+        // Backend returns { success: true, data: { accessToken } }
+        const data = response.data || response;
+        // Update access token in localStorage
+        if (typeof window !== 'undefined' && data.accessToken) {
+          localStorage.setItem('accessToken', data.accessToken);
+        }
+        return data;
+      },
     }),
   }),
 });

@@ -155,47 +155,59 @@ interface ModalProps {
 
 ---
 
-### Toast
+### SnackbarComponent
 
 **File**: `src/components/ui/Toast.tsx`
 
 **Library**: Material UI (Snackbar + Alert)
 
-**Purpose**: Toast notifications for user feedback
+**Purpose**: Reusable Snackbar component with type-based styling for user feedback
 
 **Props**:
 ```typescript
-interface ToastProps {
+interface SnackbarComponentProps {
   message: string;
   type?: 'success' | 'error' | 'info' | 'warning';
-  isVisible: boolean;
+  open: boolean;
   onClose: () => void;
+  autoHideDuration?: number | null;
+  anchorOrigin?: SnackbarOrigin;
 }
 ```
 
 **Types**:
-- `success`: Green alert (success actions)
-- `error`: Red alert (error messages)
-- `info`: Blue alert (informational)
-- `warning`: Yellow alert (warnings)
+- `success`: Green alert (confirms actions)
+- `error`: Red alert (critical issues)
+- `info`: Blue alert (informational messages)
+- `warning`: Orange/Yellow alert (warnings)
 
 **Features**:
-- Auto-dismiss after 6 seconds
-- Bottom-right positioning
+- Configurable auto-hide duration (default: 6000ms)
+- Customizable positioning (default: bottom-center)
 - Close button
 - Color-coded by type
+- Filled variant for better visibility
 
 **Usage**:
 ```tsx
-<Toast
+<SnackbarComponent
   message="Document saved successfully!"
   type="success"
-  isVisible={showToast}
-  onClose={() => setShowToast(false)}
+  open={showSnackbar}
+  onClose={() => setShowSnackbar(false)}
+  autoHideDuration={2000}
+  anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 />
 ```
 
-**Styling**: MUI Snackbar + Alert
+**Best Practices**:
+- Bottom-center for general notifications
+- Bottom-right for non-critical updates
+- Use success for confirmations
+- Use error for critical issues
+- Use info for informational messages
+
+**Styling**: MUI Snackbar + Alert (filled variant)
 
 ---
 
@@ -626,20 +638,29 @@ export default function LoginPage() {
 ```typescript
 interface DocumentCardProps {
   document: Document;
+  onDelete?: (document: Document) => void;
+  isOwner?: boolean;
 }
 ```
 
 **Features**:
+- Compact design with reduced padding and font sizes
 - Fixed height for consistent grid layout
 - Document icon with category chip
 - Title with ellipsis (2 lines max)
 - Metadata (author, updated time) with icons
 - Hover animations (lift + shadow)
 - Clickable link to document
+- Delete option (owner only) via context menu
+- Permission chips (Owner/Editor/Viewer)
 
 **Usage**:
 ```tsx
-<DocumentCard document={doc} />
+<DocumentCard 
+  document={doc} 
+  onDelete={handleDelete}
+  isOwner={doc.permissions?.isOwner}
+/>
 ```
 
 ---
@@ -656,19 +677,29 @@ interface DocumentListItemProps {
   document: Document;
   isCollapsed?: boolean; // For sidebar use
   onMoreClick?: (document: Document) => void;
+  onDelete?: (document: Document) => void;
+  isOwner?: boolean;
 }
 ```
 
 **Features**:
+- Compact design with reduced padding and font sizes
 - Horizontal layout with icon, title, metadata
 - More options button (three dots menu)
 - Category chip
+- Permission chips (Owner/Editor/Viewer)
 - Responsive to collapsed state (sidebar)
 - Hover effects
+- Delete option (owner only) via context menu
 
 **Usage**:
 ```tsx
-<DocumentListItem document={doc} onMoreClick={handleMoreClick} />
+<DocumentListItem 
+  document={doc} 
+  onMoreClick={handleMoreClick}
+  onDelete={handleDelete}
+  isOwner={doc.permissions?.isOwner}
+/>
 ```
 
 ---
@@ -885,6 +916,118 @@ interface EmptyStateProps {
 **Usage**:
 ```tsx
 <EmptyState searchQuery={searchQuery} />
+```
+
+---
+
+### ShareDocumentModal
+
+**File**: `src/components/docs/ShareDocumentModal.tsx`
+
+**Purpose**: Modal for sharing documents with other users
+
+**Props**:
+```typescript
+interface ShareDocumentModalProps {
+  open: boolean;
+  onClose: () => void;
+  documentId: string;
+  documentTitle: string;
+}
+```
+
+**Features**:
+- Email input for user to share with
+- Role selection (viewer or editor)
+- Optional expiry date and time picker
+- Date picker opens on input click
+- Time picker in 24-hour format
+- Validation and error handling
+- Success feedback via Snackbar
+
+**Usage**:
+```tsx
+<ShareDocumentModal
+  open={shareModalOpen}
+  onClose={() => setShareModalOpen(false)}
+  documentId={documentId}
+  documentTitle={title}
+/>
+```
+
+**Dependencies**:
+- `@mui/x-date-pickers` for date/time selection
+- `dayjs` for date handling
+
+---
+
+### DeleteDocumentDialog
+
+**File**: `src/components/docs/DeleteDocumentDialog.tsx`
+
+**Purpose**: Confirmation dialog for deleting documents
+
+**Props**:
+```typescript
+interface DeleteDocumentDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  documentTitle: string;
+  isLoading?: boolean;
+}
+```
+
+**Features**:
+- Confirmation message with document title
+- Mentions 7-day retention in trash
+- Loading state during deletion
+- Cancel and confirm actions
+
+**Usage**:
+```tsx
+<DeleteDocumentDialog
+  open={deleteDialogOpen}
+  onClose={() => setDeleteDialogOpen(false)}
+  onConfirm={handleDelete}
+  documentTitle={title}
+  isLoading={isDeleting}
+/>
+```
+
+---
+
+### RestoreDocumentDialog
+
+**File**: `src/components/docs/RestoreDocumentDialog.tsx`
+
+**Purpose**: Confirmation dialog for restoring documents from trash
+
+**Props**:
+```typescript
+interface RestoreDocumentDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  documentTitle: string;
+  isLoading?: boolean;
+}
+```
+
+**Features**:
+- Confirmation message with document title
+- Loading state during restoration
+- Cancel and confirm actions
+
+**Usage**:
+```tsx
+<RestoreDocumentDialog
+  open={restoreDialogOpen}
+  onClose={() => setRestoreDialogOpen(false)}
+  onConfirm={handleRestore}
+  documentTitle={document.title}
+  isLoading={isRestoring}
+/>
 ```
 
 ---

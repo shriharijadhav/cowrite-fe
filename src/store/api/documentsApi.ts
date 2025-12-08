@@ -128,6 +128,10 @@ export const documentsApi = baseApi.injectEndpoints({
               method: 'POST',
               body: payload,
             }),
+            transformResponse: (response: any): Document => {
+              // Backend returns { success: true, data: { id, title, updatedAt, author, category } }
+              return response.data || response;
+            },
           }),
       invalidatesTags: ['Documents'], // Invalidate list cache
     }),
@@ -248,6 +252,10 @@ export const documentsApi = baseApi.injectEndpoints({
               url: ENDPOINTS.documents.list,
               method: 'GET',
             }),
+            transformResponse: (response: any): Document[] => {
+              // Backend returns { success: true, data: [documents] }
+              return response.data || response;
+            },
           }),
       providesTags: ['Documents'],
     }),
@@ -305,8 +313,138 @@ export const documentsApi = baseApi.injectEndpoints({
               url: ENDPOINTS.documents.getById(documentId),
               method: 'GET',
             }),
+            transformResponse: (response: any): Document & { content: DocumentContent } => {
+              // Backend returns { success: true, data: { id, title, content, updatedAt, author, category } }
+              return response.data || response;
+            },
           }),
       providesTags: (result, error, id) => [{ type: 'Document', id }],
+    }),
+
+    /**
+     * Share a document with another user
+     * POST /documents/:id/share
+     */
+    shareDocument: builder.mutation<
+      Document,
+      { id: string; email: string; role?: 'viewer' | 'editor'; expiresAt?: string }
+    >({
+      ...(API_CONFIG.isMock
+        ? {
+            queryFn: async (payload, _api, _extraOptions, baseQuery) => {
+              const endpoint = ENDPOINTS.documents.share(payload.id);
+              
+              console.group(`🔗 [RTK Query] Share Document Request - MOCK API`);
+              console.log('🔗 Endpoint:', endpoint);
+              console.log('🆔 Document ID:', payload.id);
+              console.log('📧 Email:', payload.email);
+              console.log('👤 Role:', payload.role || 'viewer');
+              console.groupEnd();
+
+              // Simulate network delay
+              await new Promise(resolve => setTimeout(resolve, 300));
+
+              // Find document in mock storage
+              const document = mockDocumentsStorage.get(payload.id);
+              if (!document) {
+                return {
+                  error: {
+                    status: 404,
+                    data: { message: 'Document not found' },
+                  },
+                };
+              }
+
+              // Mock: Just return the document (in real API, this would add the user to permissions)
+              console.group('✅ [RTK Query] Share Document Response');
+              console.log('📝 Document shared successfully');
+              console.groupEnd();
+
+              return { data: document };
+            },
+          }
+        : {
+            query: (payload) => ({
+              url: ENDPOINTS.documents.share(payload.id),
+              method: 'POST',
+              body: {
+                email: payload.email,
+                role: payload.role || 'viewer',
+                ...(payload.expiresAt && { expiresAt: payload.expiresAt }),
+              },
+            }),
+            transformResponse: (response: any): Document => {
+              return response.data || response;
+            },
+          }),
+      invalidatesTags: (result, error, arg) => [
+        'Documents',
+        { type: 'Document', id: arg.id },
+      ],
+    }),
+
+    deleteDocument: builder.mutation<
+      { success: boolean },
+      { id: string }
+    >({
+      query: ({ id }) => ({
+        url: ENDPOINTS.documents.delete(id),
+        method: 'DELETE',
+      }),
+      transformResponse: (response: any): { success: boolean } => {
+        return response.data || { success: true };
+      },
+      invalidatesTags: (result, error, arg) => [
+        'Documents',
+        'Trash',
+        { type: 'Document', id: arg.id },
+      ],
+    }),
+
+    getTrashDocuments: builder.query<Document[], void>({
+      query: () => ({
+        url: ENDPOINTS.documents.trash,
+        method: 'GET',
+      }),
+      transformResponse: (response: any): Document[] => {
+        return response.data || [];
+      },
+      providesTags: ['Trash'],
+    }),
+
+    restoreDocument: builder.mutation<
+      Document,
+      { id: string }
+    >({
+      query: ({ id }) => ({
+        url: ENDPOINTS.documents.restore(id),
+        method: 'POST',
+      }),
+      transformResponse: (response: any): Document => {
+        return response.data || response;
+      },
+      invalidatesTags: (result, error, arg) => [
+        'Documents',
+        'Trash',
+        { type: 'Document', id: arg.id },
+      ],
+    }),
+
+    permanentlyDeleteDocument: builder.mutation<
+      { success: boolean },
+      { id: string }
+    >({
+      query: ({ id }) => ({
+        url: ENDPOINTS.documents.permanentDelete(id),
+        method: 'DELETE',
+      }),
+      transformResponse: (response: any): { success: boolean } => {
+        return response.data || { success: true };
+      },
+      invalidatesTags: (result, error, arg) => [
+        'Trash',
+        { type: 'Document', id: arg.id },
+      ],
     }),
   }),
 });
@@ -317,5 +455,10 @@ export const {
   useUpdateDocumentMutation,
   useGetDocumentsQuery,
   useGetDocumentQuery,
+  useShareDocumentMutation,
+  useDeleteDocumentMutation,
+  useGetTrashDocumentsQuery,
+  useRestoreDocumentMutation,
+  usePermanentlyDeleteDocumentMutation,
 } = documentsApi;
 

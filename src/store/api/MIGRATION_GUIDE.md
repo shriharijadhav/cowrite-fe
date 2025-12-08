@@ -42,10 +42,10 @@ export const ENDPOINTS = {
 
 ## What Changes Automatically
 
-✅ **Automatic token injection** - Tokens are still attached to all requests  
-✅ **Error handling** - RTK Query handles errors automatically  
-✅ **Caching** - Cache tags and invalidation work the same  
-✅ **Type safety** - TypeScript types remain unchanged  
+**Automatic token injection** - Tokens are still attached to all requests  
+**Error handling** - RTK Query handles errors automatically  
+**Caching** - Cache tags and invalidation work the same  
+**Type safety** - TypeScript types remain unchanged  
 
 ## What You May Need to Adjust
 

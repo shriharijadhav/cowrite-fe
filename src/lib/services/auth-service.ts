@@ -138,7 +138,9 @@ class AuthService {
       user: {
         id: '1',
         email: 'user@example.com',
-        name: 'John Doe',
+        firstName: 'John',
+        lastName: 'Doe',
+        fullName: 'John Doe',
       },
       accessToken,
       refreshToken,

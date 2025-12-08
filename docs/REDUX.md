@@ -415,11 +415,11 @@ sequenceDiagram
 Always use `useAppDispatch` and `useAppSelector`:
 
 ```typescript
-// ✅ Good
+// Good
 const dispatch = useAppDispatch();
 const user = useAppSelector(selectCurrentUser);
 
-// ❌ Bad
+// Bad
 const dispatch = useDispatch();
 const user = useSelector((state) => state.auth.user);
 ```
@@ -429,10 +429,10 @@ const user = useSelector((state) => state.auth.user);
 Prefer selectors over direct state access:
 
 ```typescript
-// ✅ Good
+// Good
 const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
-// ❌ Bad
+// Bad
 const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
 ```
 

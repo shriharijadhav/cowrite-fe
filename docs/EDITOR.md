@@ -40,7 +40,9 @@ graph TD
     onUpdate --> AutoSave[useAutoSave Hook]
     AutoSave --> Debounce[2s Debounce]
     Debounce --> Save[Save to API]
-    Save --> Status[Update Save Status]
+    Save --> Snackbar[Snackbar Notification]
+    Snackbar --> Info["Saving..." (info, blue)]
+    Snackbar --> Success["Saved" (success, green, 2s)]
 ```
 
 ## Components
@@ -119,6 +121,10 @@ const editor = useEditor({
 - Prevents excessive API calls
 - Automatic cleanup on unmount
 - Error handling
+- Save status shown via Snackbar (bottom-right)
+- "Saving..." shown during save (info, blue)
+- "Saved" shown for 2 seconds after save (success, green)
+- No UI shifts (Snackbar is overlay)
 
 **Usage**:
 ```tsx
@@ -316,14 +322,14 @@ const editor = useEditor({
 
 ### Planned Features
 
-- 🚧 **Image Support**: Upload and embed images
-- 🚧 **Table Support**: Create and edit tables
-- 🚧 **Link Support**: Add and edit links
-- 🚧 **Real-time Collaboration**: Multi-user editing
-- 🚧 **AI Features**: AI-powered writing assistance
-- 🚧 **Export Options**: PDF, Markdown, HTML export
-- 🚧 **Version History**: Track document changes
-- 🚧 **Comments**: Add comments to documents
+- **Image Support**: Upload and embed images
+- **Table Support**: Create and edit tables
+- **Link Support**: Add and edit links
+- **Real-time Collaboration**: Multi-user editing
+- **AI Features**: AI-powered writing assistance
+- **Export Options**: PDF, Markdown, HTML export
+- **Version History**: Track document changes
+- **Comments**: Add comments to documents
 
 ### Extension Ideas
 

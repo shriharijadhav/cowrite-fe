@@ -8,6 +8,7 @@ import './TipTapEditor.css';
 
 interface TipTapEditorProps {
   editor: Editor | null;
+  editable?: boolean; // Control if editor is editable (default: true)
 }
 
 /**
@@ -16,7 +17,7 @@ interface TipTapEditorProps {
  * 
  * Note: Editor instance should be created in parent component using useEditor hook
  */
-export default function TipTapEditor({ editor }: TipTapEditorProps) {
+export default function TipTapEditor({ editor, editable = true }: TipTapEditorProps) {
   const theme = useTheme();
 
   // Update theme attribute when theme changes
@@ -29,6 +30,13 @@ export default function TipTapEditor({ editor }: TipTapEditorProps) {
       }
     }
   }, [editor, theme.palette.mode]);
+
+  // Update editor editable state
+  useEffect(() => {
+    if (editor) {
+      editor.setEditable(editable);
+    }
+  }, [editor, editable]);
 
   if (!editor) {
     return (

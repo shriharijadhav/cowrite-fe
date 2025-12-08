@@ -18,7 +18,8 @@ function RegisterPageContent() {
   const dispatch = useAppDispatch();
   const [signUp, { isLoading, error: signUpError, isSuccess }] = useSignUpMutation();
   
-  const [name, setName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -34,12 +35,25 @@ function RegisterPageContent() {
   // Handle errors
   useEffect(() => {
     if (signUpError) {
-      if ('data' in signUpError && signUpError.data) {
-        const errorData = signUpError.data as { message?: string };
-        setLocalError(errorData.message || 'Registration failed. Please try again.');
-      } else {
-        setLocalError('Registration failed. Please try again.');
+      let errorMessage = 'Registration failed. Please try again.';
+      
+      // RTK Query error structure: { status, data, error }
+      if ('data' in signUpError) {
+        const errorData = signUpError.data as any;
+        // Backend returns: { success: false, message: "..." }
+        if (errorData?.message) {
+          errorMessage = errorData.message;
+        } else if (typeof errorData === 'string') {
+          errorMessage = errorData;
+        }
+      } else if ('error' in signUpError) {
+        const errorObj = signUpError.error as any;
+        if (errorObj?.message) {
+          errorMessage = errorObj.message;
+        }
       }
+      
+      setLocalError(errorMessage);
     }
   }, [signUpError]);
 
@@ -60,7 +74,8 @@ function RegisterPageContent() {
 
     try {
       const result = await signUp({ 
-        name, 
+        firstName,
+        lastName: lastName.trim() || undefined,
         email, 
         password, 
         confirmPassword 
@@ -74,8 +89,17 @@ function RegisterPageContent() {
       }));
       
       // Navigation handled by useEffect
-    } catch (error) {
-      // Error handling done in useEffect
+    } catch (error: any) {
+      // Extract error message for immediate display
+      let errorMessage = 'Registration failed. Please try again.';
+      
+      if (error?.data?.message) {
+        errorMessage = error.data.message;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
+      setLocalError(errorMessage);
       console.error('Registration error:', error);
     }
   };
@@ -141,12 +165,20 @@ function RegisterPageContent() {
               )}
 
               <Input
-                label="Full Name"
+                label="First Name"
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
                 required
-                placeholder="John Doe"
+                placeholder="John"
+              />
+
+              <Input
+                label="Last Name (Optional)"
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                placeholder="Doe"
               />
 
               <Input

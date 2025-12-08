@@ -110,11 +110,16 @@ class ApiClient {
       }
 
       // Simulate successful registration
+      const fullName = body.lastName 
+        ? `${body.firstName} ${body.lastName}`.trim() 
+        : body.firstName;
       return {
         user: {
           id: '1',
           email: body.email,
-          name: body.name,
+          firstName: body.firstName,
+          lastName: body.lastName || null,
+          fullName: fullName,
         },
         accessToken: `mock-access-token-${Date.now()}`,
         refreshToken: `mock-refresh-token-${Date.now()}`,

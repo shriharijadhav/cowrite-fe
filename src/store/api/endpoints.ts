@@ -15,8 +15,8 @@
  * Base API configuration
  */
 export const API_CONFIG = {
-  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'https://api.cowrite.com',
-  isMock: true, // Set to false when backend is ready
+  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
+  isMock: false, // Using real backend API
 } as const;
 
 /**
@@ -41,7 +41,11 @@ export const ENDPOINTS = {
     create: '/documents',
     getById: (id: string) => `/documents/${id}`,
     update: (id: string) => `/documents/${id}`,
+    share: (id: string) => `/documents/${id}/share`,
     delete: (id: string) => `/documents/${id}`,
+    trash: '/documents/trash',
+    restore: (id: string) => `/documents/${id}/restore`,
+    permanentDelete: (id: string) => `/documents/${id}/permanent`,
   },
 
   // User endpoints (for future use)

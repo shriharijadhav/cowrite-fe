@@ -139,6 +139,8 @@ function ProfilePageContent() {
               <Box
                 sx={{
                   display: 'flex',
+                  visibility: isEditing ? 'visible' : 'hidden',
+                  backgroundColor: 'red',
                   flexDirection: { xs: 'column-reverse', sm: 'row' },
                   justifyContent: 'flex-end',
                   gap: 2,

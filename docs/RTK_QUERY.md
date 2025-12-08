@@ -35,15 +35,15 @@ src/store/
 ### Why `store/api/`?
 
 The `store/api/` folder is the **recommended location** for RTK Query API slices because:
-- ✅ Keeps API logic close to Redux store
-- ✅ Clear separation: `slices/` for local state, `api/` for server state
-- ✅ Follows Redux Toolkit conventions
-- ✅ Easy to find and maintain
+- Keeps API logic close to Redux store
+- Clear separation: `slices/` for local state, `api/` for server state
+- Follows Redux Toolkit conventions
+- Easy to find and maintain
 
 **Alternative locations** (not recommended):
-- ❌ `src/lib/services/` - Too generic, mixes with other services
-- ❌ `src/api/` - Separates from Redux, harder to maintain
-- ❌ `src/features/*/api/` - Good for large apps, but overkill here
+- `src/lib/services/` - Too generic, mixes with other services
+- `src/api/` - Separates from Redux, harder to maintain
+- `src/features/*/api/` - Good for large apps, but overkill here
 
 ## Base API Configuration
 
@@ -103,26 +103,61 @@ const result = await signIn({ email, password }).unwrap();
 **Location**: `src/store/api/documentsApi.ts`
 
 **Endpoints**:
-- `createDocument` - POST /documents
-- `updateDocument` - PUT /documents/:id
-- `getDocuments` - GET /documents
-- `getDocument` - GET /documents/:id
+- `createDocument` - POST /documents (create new document)
+- `updateDocument` - PUT /documents/:id (update document)
+- `getDocuments` - GET /documents (get all documents)
+- `getDocument` - GET /documents/:id (get single document)
+- `deleteDocument` - DELETE /documents/:id (soft delete - move to trash)
+- `getTrashDocuments` - GET /documents/trash (get deleted documents)
+- `restoreDocument` - POST /documents/:id/restore (restore from trash)
+- `permanentlyDeleteDocument` - DELETE /documents/:id/permanent (permanent delete)
+- `shareDocument` - POST /documents/:id/share (share with user)
 
 **Usage**:
 ```typescript
 import { 
   useGetDocumentsQuery,
+  useGetDocumentQuery,
   useCreateDocumentMutation,
-  useUpdateDocumentMutation 
+  useUpdateDocumentMutation,
+  useDeleteDocumentMutation,
+  useGetTrashDocumentsQuery,
+  useRestoreDocumentMutation,
+  usePermanentlyDeleteDocumentMutation,
+  useShareDocumentMutation
 } from '@/store/api';
 
-// Query (auto-cached)
+// Queries (auto-cached)
 const { data, isLoading, error } = useGetDocumentsQuery();
+const { data: document } = useGetDocumentQuery(documentId);
+const { data: trashDocs } = useGetTrashDocumentsQuery();
 
-// Mutation
+// Mutations
 const [createDocument] = useCreateDocumentMutation();
+const [updateDocument] = useUpdateDocumentMutation();
+const [deleteDocument] = useDeleteDocumentMutation();
+const [shareDocument] = useShareDocumentMutation();
+const [restoreDocument] = useRestoreDocumentMutation();
+const [permanentlyDeleteDocument] = usePermanentlyDeleteDocumentMutation();
+
+// Usage examples
 await createDocument({ title: 'New Doc', content }).unwrap();
+await updateDocument({ id, title, content }).unwrap();
+await deleteDocument({ id }).unwrap();
+await shareDocument({ id, email, role, expiresAt }).unwrap();
+await restoreDocument({ id }).unwrap();
+await permanentlyDeleteDocument({ id }).unwrap();
 ```
+
+**Cache Tags**:
+- `'Documents'` - For document list
+- `'Document'` - For single document
+- `'Trash'` - For trash documents
+
+**Automatic Cache Invalidation**:
+- Creating/updating/deleting documents invalidates `'Documents'` tag
+- Sharing document invalidates `'Document'` tag
+- Restoring/permanently deleting invalidates both `'Documents'` and `'Trash'` tags
 
 ## Best Practices
 

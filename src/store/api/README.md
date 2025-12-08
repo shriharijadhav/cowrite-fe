@@ -18,12 +18,12 @@ src/store/api/
 
 ## Key Features
 
-✅ **Centralized Endpoints** - All API endpoints defined in one place (`endpoints.ts`)  
-✅ **Automatic Token Injection** - Tokens automatically attached to all requests  
-✅ **Mock/Real API Toggle** - Switch between mock and real API with one flag  
-✅ **Type-Safe** - Full TypeScript support  
-✅ **Cache Management** - Automatic cache invalidation with tags  
-✅ **Easy Migration** - Minimal changes needed when backend is ready  
+**Centralized Endpoints** - All API endpoints defined in one place (`endpoints.ts`)  
+**Automatic Token Injection** - Tokens automatically attached to all requests  
+**Mock/Real API Toggle** - Switch between mock and real API with one flag  
+**Type-Safe** - Full TypeScript support  
+**Cache Management** - Automatic cache invalidation with tags  
+**Easy Migration** - Minimal changes needed when backend is ready  
 
 ## Architecture
 
@@ -221,15 +221,15 @@ const { data, isLoading, isFetching } = useGetDocumentsQuery();
 ## Mock Mode
 
 In mock mode (`API_CONFIG.isMock: true`):
-- ✅ All requests are logged to console with detailed info
-- ✅ Mock data is returned after simulated network delay
-- ✅ Tokens are stored in localStorage (same as real API)
-- ✅ Perfect for development without backend
-- ✅ Easy to test different scenarios
+- All requests are logged to console with detailed info
+- Mock data is returned after simulated network delay
+- Tokens are stored in localStorage (same as real API)
+- Perfect for development without backend
+- Easy to test different scenarios
 
 **Console Output Example:**
 ```
-📝 [RTK Query] Sign Up Request - MOCK API
+[RTK Query] Sign Up Request - MOCK API
   🔗 Endpoint: /auth/register
   👤 Name: John Doe
   📧 Email: john@example.com
@@ -240,10 +240,10 @@ In mock mode (`API_CONFIG.isMock: true`):
 ## Token Management
 
 Tokens are automatically:
-- ✅ Attached to all requests via `prepareHeaders` in `baseApi.ts`
-- ✅ Stored in localStorage on login/signup
-- ✅ Cleared on logout
-- ✅ Retrieved from localStorage for each request
+- Attached to all requests via `prepareHeaders` in `baseApi.ts`
+- Stored in localStorage on login/signup
+- Cleared on logout
+- Retrieved from localStorage for each request
 
 **No manual header management needed!**
 

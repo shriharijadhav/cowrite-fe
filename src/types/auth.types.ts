@@ -1,7 +1,9 @@
 export interface User {
   id: string;
   email: string;
-  name: string;
+  firstName: string;
+  lastName?: string | null;
+  fullName: string;
   avatar?: string;
 }
 
@@ -20,7 +22,8 @@ export interface LoginCredentials {
 }
 
 export interface RegisterCredentials {
-  name: string;
+  firstName: string;
+  lastName?: string;
   email: string;
   password: string;
   confirmPassword: string;

@@ -4,7 +4,7 @@ Welcome to the CoWrite-FE documentation. This directory contains comprehensive d
 
 ## Documentation Index
 
-### 📐 [ARCHITECTURE.md](./ARCHITECTURE.md)
+### [ARCHITECTURE.md](./ARCHITECTURE.md)
 Complete architecture overview including:
 - Project structure and folder organization
 - Technology stack
@@ -13,32 +13,35 @@ Complete architecture overview including:
 - Authentication flow
 - Color palette and typography
 
-### 📄 [PAGES.md](./PAGES.md)
+### [PAGES.md](./PAGES.md)
 Detailed documentation of all pages:
 - Route overview and table
-- Page-by-page breakdown
+- Page-by-page breakdown (including Trash page)
 - Components used per page
 - Authentication requirements
 - Navigation flow
+- Document editor with sharing and deletion
 
-### 🧩 [COMPONENTS.md](./COMPONENTS.md)
+### [COMPONENTS.md](./COMPONENTS.md)
 Component library documentation:
-- UI components (Button, Input, Modal, Toast)
+- UI components (Button, Input, Modal, SnackbarComponent)
 - Layout components (Navbar, Sidebar, Footer)
 - Landing components (HeroSection, FeaturesSection, etc.)
-- Auth components (ProtectedRoute)
+- Auth components (ProtectedRoute, PublicRoute)
+- Document components (DocumentCard, ShareDocumentModal, DeleteDocumentDialog, etc.)
 - Provider components (ReduxProvider, ThemeProvider)
 - Props, usage examples, and styling
 - Component best practices and file size guidelines
 
-### 🎯 [FEATURES.md](./FEATURES.md)
+### [FEATURES.md](./FEATURES.md)
 Feature modules documentation:
-- Authentication feature (implemented)
-- Documents feature (planned)
+- Authentication feature (fully implemented with firstName/lastName)
+- Documents feature (fully implemented with sharing, deletion, trash)
+- Editor feature (fully implemented with auto-save and Snackbar)
 - Collaboration feature (planned)
 - Feature interaction diagrams
 
-### 🎨 [STYLING.md](./STYLING.md)
+### [STYLING.md](./STYLING.md)
 Styling system and guidelines:
 - Color palette (light/dark mode)
 - Typography system
@@ -48,7 +51,7 @@ Styling system and guidelines:
 - **Responsive design** (mobile-first approach)
 - Breakpoints and responsive patterns
 
-### 🔄 [REDUX.md](./REDUX.md)
+### [REDUX.md](./REDUX.md)
 Redux Toolkit documentation:
 - Store configuration
 - Slices and selectors
@@ -57,7 +60,7 @@ Redux Toolkit documentation:
 - Best practices
 - Testing examples
 
-### 🌐 [RTK_QUERY.md](./RTK_QUERY.md)
+### [RTK_QUERY.md](./RTK_QUERY.md)
 RTK Query API documentation:
 - API architecture and folder structure
 - Base API with token interceptor
@@ -68,7 +71,16 @@ RTK Query API documentation:
 - Migration guide
 - Switching to real backend
 
-### ✍️ [EDITOR.md](./EDITOR.md)
+### [TROUBLESHOOTING.md](./TROUBLESHOOTING.md)
+Troubleshooting guide:
+- Error handling fixes
+- Login 401 error fixes
+- Register validation fixes
+- Duplicate document creation fixes
+- Document 404 error handling
+- Common issues and solutions
+
+### [EDITOR.md](./EDITOR.md)
 TipTap Rich Text Editor documentation:
 - Editor architecture and components
 - Auto-save implementation
@@ -78,7 +90,7 @@ TipTap Rich Text Editor documentation:
 - Troubleshooting guide
 - Future enhancements
 
-### 🚀 [GETTING_STARTED.md](./GETTING_STARTED.md)
+### [GETTING_STARTED.md](./GETTING_STARTED.md)
 Setup and development guide:
 - Prerequisites and installation
 - Running the application
@@ -110,12 +122,12 @@ Setup and development guide:
 
 ## Key Features
 
-✅ **Implemented**:
-- Authentication (login, register, logout)
+**Implemented**:
+- Authentication (login, register with firstName/lastName, logout)
 - Theme system (light/dark mode)
 - Protected routes (ProtectedRoute, PublicRoute)
 - Responsive design (mobile-first)
-- Type-safe Redux setup
+- Type-safe Redux setup with RTK Query
 - Modular landing page architecture
 - Component-based code organization
 - Collapsible sidebar with mobile drawer
@@ -126,15 +138,31 @@ Setup and development guide:
   - Auto-save with debouncing
   - Keyboard shortcuts
   - World-class UX with visual heading selector
+  - Save status via Snackbar (bottom-right)
+- **Document Management** (Full CRUD)
+  - Create, read, update documents
+  - Document sharing with role-based permissions (owner/editor/viewer)
+  - Optional expiry dates for shared documents
+  - Document deletion (soft delete with trash)
+  - Trash management (restore or permanent delete)
+  - 7-day retention period for deleted documents
+- **Permission System**
+  - Role-based access control
+  - Owner, Editor, Viewer roles
+  - Permission checks for all operations
+- **Snackbar Notifications**
+  - Reusable SnackbarComponent
+  - Success, error, info, warning types
+  - Configurable positioning and auto-hide
 
-🚧 **In Progress**:
-- Document CRUD operations (API integration)
+**In Progress**:
 - Real-time collaboration
 
-📋 **Planned**:
-- Real-time collaboration
+**Planned**:
+- Real-time collaboration with WebSockets
 - Presence indicators
-- Document sharing
+- Cursor tracking
+- Document versioning
 
 ## Architecture Highlights
 
@@ -152,12 +180,12 @@ Setup and development guide:
 
 ## Code Quality
 
-- ✅ TypeScript for type safety
-- ✅ ESLint for code quality
-- ✅ Consistent naming conventions
-- ✅ Separation of concerns
-- ✅ Reusable components
-- ✅ Error handling
+- TypeScript for type safety
+- ESLint for code quality
+- Consistent naming conventions
+- Separation of concerns
+- Reusable components
+- Error handling
 
 ## Contributing
 
